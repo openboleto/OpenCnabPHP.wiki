@@ -9,7 +9,6 @@
         $agencia = explode("-",$cc_conta->cc_contas_agencia);
         $agencia = count($agencia)>0?$agencia[0]:$this->cc_contas->cc_contas_agencia;
         $agencia_dv = count($agencia)>0?$agencia[1]:0;
-
         $cod_cedente = explode('-',$cc_conta->cc_contas_cod_cliente);
         $boletos_arquivo = new Boletos_arquivo($param);
         $boletos_arquivo->boletos_arquivos_datahora = date("ymdhis");
@@ -17,7 +16,6 @@
         $lastInsert = $boletos_arquivo->insert();
         header("Content-Disposition: attachment;filename=REM".str_pad($boletos_arquivo->boletos_arquivos_codigo,5,'0',STR_PAD_LEFT).".rem;");
         $layout  = $carteira->carteira_layout_remessa;
-
         $arquivo = new Remessa($cc_conta->bancos_codigo,$layout,array(
             'nome_empresa' =>$empresa->empresas_razaosocial, // seu nome de empresa
             'tipo_inscricao'  => 2, // seu cnpj completo
@@ -32,7 +30,6 @@
         $lote  = $arquivo->addLote(array('tipo_servico'=> $carteira->carteiras_registro));
         $especie = new CnabPHP\Especie($cc_conta->bancos_codigo);
 
-            
         // instancia um repositório 
         $repository = new TRepository('Boleto');
         $criteria = new TCriteria();
@@ -98,7 +95,6 @@
             //break;      
         }
         echo utf8_decode($arquivo->getText());
-
         TTransaction::close();
         exit;
     }`
