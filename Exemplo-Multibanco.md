@@ -1,4 +1,5 @@
-`public function geraArquivo($param){
+`
+public function geraArquivo($param){
         TTransaction::open(TSession::getValue('conectionfile'));
         TTransaction::setLogger( new TLoggerHTML('arquvio.html') );
         $codigo_banco = $param['bancos_codigo'];
