@@ -41,7 +41,7 @@ Meu sistema alimenta um conjunto de campos independente do banco postei um exemp
         $criteria->add(new TFilter(new TTableAndField('boletos','situacao'),'=','NOR'));// adiciona um filtro para boletos não excluidos
         $criteria->add(new TFilter('boletos_arquivos_codigo','is',NULL)); // adiciona um filtro para os boletos não enviados
         $criteria->add(new TFilter('bancos_codigo','=',$param['bancos_codigo'])); // adiciona um filtro para os boletos do banco passado como parametro
-        $criteria->setProperty('order', 'boletos_codigo'); // seta uma ardem
+        $criteria->setProperty('order', 'boletos_codigo'); // seta uma ordem
         $join = new TJoin("cc_contas",new TTableAndField("cc_contas","cc_contas_codigo"),"=",new TTableAndField("boletos","cc_contas_codigo")); // faz join do cadastro de contas
         $criteria->setProperty('join',$join); // adiciona join ao criterio
         // carrega todos os objetos
