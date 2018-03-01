@@ -1,4 +1,4 @@
-Meu sistema alimenta um conjunto de campos independente do banco postei um exemplo de código aqui não é tudo que da para entender porque tem varias dependências que não da para colocar tudo aqui, mas o as ideias e a logica ficam evidentes.
+Meu sistema alimenta um conjunto de campos independente do banco, aqui um exemplo de código, não é tudo que da para entender porque tem varias dependências que não da para colocar tudo aqui, mas as ideias e a logica ficam evidentes.
 <pre>
 `public function geraArquivo($param)
 {
