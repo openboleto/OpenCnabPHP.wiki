@@ -1,4 +1,3 @@
-` 
 public function geraArquivo($param){
         TTransaction::open(TSession::getValue('conectionfile'));
         TTransaction::setLogger( new TLoggerHTML('arquvio.html') );
@@ -96,4 +95,4 @@ public function geraArquivo($param){
         echo utf8_decode($arquivo->getText());
         TTransaction::close();
         exit;
-    }`
+    }
