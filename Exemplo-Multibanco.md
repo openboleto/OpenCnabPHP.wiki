@@ -88,7 +88,6 @@ public function geraArquivo($param){
                 //'email_pagador'         => 'rogerio@ciatec.net', // data da multa
                 'data_multa'         => $object->boletos_data_multa, // data da multa  
                 'vlr_multa'        => $object->getUnformated('boletos_vlr_multa'), // valor da multa
-                
                 'taxa_multa'         => ($locacao->locacoes_calcula_multa=="S")?$object->boletos_taxa_multa:0, // taxa de multa em percentual
                 'taxa_juros'         => ($locacao->locacoes_calcula_multa=="S")?$object->boletos_taxa_juros:0, // taxa de multa em percentual
             ));  
