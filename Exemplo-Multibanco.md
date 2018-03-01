@@ -46,7 +46,7 @@ Meu sistema alimenta um conjunto de campos independente do banco postei um exemp
         $criteria->setProperty('join',$join); // adiciona join ao criterio
         // carrega todos os objetos
         $collection = $repository->load($criteria); // carrega todos os boletos
-        // adiciona objetos na combo
+        
         foreach ($collection as $object) // percorrerá todos os boletos e adiciona no arquivo
         {
             $locatario = $object->get_locatario(); // meu sistema é de imobiliária então locatário é pagador
