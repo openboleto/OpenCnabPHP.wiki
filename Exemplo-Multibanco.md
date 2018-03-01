@@ -1,3 +1,4 @@
+Meu sistema alimenta um conjunto de campos independente do banco postei um exemplo de código aqui não é tudo que da para entender porque tem varias dependências que não da para colocar tudo aqui, mas o as ideias e a logica ficam evidentes.
 <pre>
 `public function geraArquivo($param){
         TTransaction::open(TSession::getValue('conectionfile'));
