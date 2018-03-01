@@ -1,24 +1,27 @@
 Meu sistema alimenta um conjunto de campos independente do banco postei um exemplo de código aqui não é tudo que da para entender porque tem varias dependências que não da para colocar tudo aqui, mas o as ideias e a logica ficam evidentes.
 <pre>
-`public function geraArquivo($param){
-        TTransaction::open(TSession::getValue('conectionfile'));
-        TTransaction::setLogger( new TLoggerHTML('arquvio.html') );
+`public function geraArquivo($param)
+{
+        TTransaction::open(TSession::getValue('conectionfile')); // abre uma transação no banco
+        TTransaction::setLogger( new TLoggerHTML('arquivo.html') ); // seta o log para arquivo.html
+
         $codigo_banco = $param['bancos_codigo'];
-        $cc_conta = new Cc_conta(array('cc_contas_codigo'=>$param['cc_contas_codigo']));
-        $carteira = new Carteira(array('carteiras_codigo'=>$param['carteiras_codigo']));
-        $empresa  = new Empresa(array('empresas_codigo'=>TSession::getValue('empresas_codigo')));
-        $conta = explode('-',$cc_conta->cc_contas_conta);
-        $agencia = explode("-",$cc_conta->cc_contas_agencia);
-        $agencia = count($agencia)>0?$agencia[0]:$this->cc_contas->cc_contas_agencia;
+        $cc_conta = new Cc_conta(array('cc_contas_codigo'=>$param['cc_contas_codigo'])); // cria um objeto conta
+        $carteira = new Carteira(array('carteiras_codigo'=>$param['carteiras_codigo'])); // cria um objeto carteira
+        $empresa  = new Empresa(array('empresas_codigo'=>TSession::getValue('empresas_codigo')));// cria um objeto emrpesa
+        $conta = explode('-',$cc_conta->cc_contas_conta); // divide a conta em conta e conta_dv pelo ifen.
+        $agencia = explode("-",$cc_conta->cc_contas_agencia); // divida a agencia
+        $agencia = count($agencia)>0?$agencia[0]:$this->cc_contas->cc_contas_agencia;// se a agencia tem ifen pega a primeira parte.
         $agencia_dv = count($agencia)>0?$agencia[1]:0;
-        $cod_cedente = explode('-',$cc_conta->cc_contas_cod_cliente);
-        $boletos_arquivo = new Boletos_arquivo($param);
-        $boletos_arquivo->boletos_arquivos_datahora = date("ymdhis");
+        $cod_cedente = explode('-',$cc_conta->cc_contas_cod_cliente); // pega o codigo do cedente do cadastro de contas
+        $boletos_arquivo = new Boletos_arquivo($param); //cria um objeto para gravar os dados do arquivo
+        $boletos_arquivo->boletos_arquivos_datahora = date("ymdhis"); 
         $boletos_arquivo->situacao = "NOR";
-        $lastInsert = $boletos_arquivo->insert();
-        header("Content-Disposition: attachment;filename=REM".str_pad($boletos_arquivo->boletos_arquivos_codigo,5,'0',STR_PAD_LEFT).".rem;");
-        $layout  = $carteira->carteira_layout_remessa;
-        $arquivo = new Remessa($cc_conta->bancos_codigo,$layout,array(
+        $lastInsert = $boletos_arquivo->insert(); // insere no banco os dados do arquivo e recupera o numero do ultimo
+        header("Content-Disposition: attachment;filename=REM".str_pad($boletos_arquivo->boletos_arquivos_codigo,5,'0',STR_PAD_LEFT).".rem;"); // seta o header para download do arquivo rem
+        $layout  = $carteira->carteira_layout_remessa; // pega o layout que sera usado no cadastro de carteiras
+
+        $arquivo = new Remessa($cc_conta->bancos_codigo,$layout,array(     // instancia uma remessa passando o banco e o layout carregados do cadastro de conta e da carteira
             'nome_empresa' =>$empresa->empresas_razaosocial, // seu nome de empresa
             'tipo_inscricao'  => 2, // seu cnpj completo
             'numero_inscricao' => $empresa->empresas_cnpjcpf, // seu cnpj completo
@@ -29,33 +32,29 @@ Meu sistema alimenta um conjunto de campos independente do banco postei um exemp
             'codigo_beneficiario'     => $cod_cedente[0], // digito do cedente
             'numero_sequencial_arquivo'     => $boletos_arquivo->boletos_arquivos_codigo, // digito da conta
         ));
+
         $lote  = $arquivo->addLote(array('tipo_servico'=> $carteira->carteiras_registro));
         $especie = new CnabPHP\Especie($cc_conta->bancos_codigo);
         // instancia um repositório 
-        $repository = new TRepository('Boleto');
-        $criteria = new TCriteria();
-        $criteria->add(new TFilter(new TTableAndField('boletos','situacao'),'=','NOR'));
-        $criteria->add(new TFilter('boletos_arquivos_codigo','is',NULL));
-        $criteria->add(new TFilter('bancos_codigo','=',$param['bancos_codigo']));
-        $criteria->setProperty('order', 'boletos_codigo');
-        $join = new TJoin("cc_contas",new TTableAndField("cc_contas","cc_contas_codigo"),"=",new TTableAndField("boletos","cc_contas_codigo"));
-        $criteria->setProperty('join',$join);
+        $repository = new TRepository('Boleto');// cria um objeto que consultara o banco procurando os boletos não enviados
+        $criteria = new TCriteria(); // cria um criterio
+        $criteria->add(new TFilter(new TTableAndField('boletos','situacao'),'=','NOR'));// adiciona um filtro para boletos não excluidos
+        $criteria->add(new TFilter('boletos_arquivos_codigo','is',NULL)); // adiciona um filtro para os boletos não enviados
+        $criteria->add(new TFilter('bancos_codigo','=',$param['bancos_codigo'])); // adiciona um filtro para os boletos do banco passado como parametro
+        $criteria->setProperty('order', 'boletos_codigo'); // seta uma ardem
+        $join = new TJoin("cc_contas",new TTableAndField("cc_contas","cc_contas_codigo"),"=",new TTableAndField("boletos","cc_contas_codigo")); // faz join do cadastro de contas
+        $criteria->setProperty('join',$join); // adiciona join ao criterio
         // carrega todos os objetos
-        $collection = $repository->load($criteria); 
+        $collection = $repository->load($criteria); // carrega todos os boletos
         // adiciona objetos na combo
-        foreach ($collection as $object)
+        foreach ($collection as $object) // percorrerá todos os boletos e adiciona no arquivo
         {
-            //$boleto = $object->geraBoleto(true);
-            $locatario = $object->get_locatario();
-            $imovel = $object->get_locacao()->imovel;
-            //$multa = new Multa_mes();
-           // $multa->mes_ref = $object->boletos_mes_ref;
-            //$locacao =  $object->locacao;
+            $locatario = $object->get_locatario(); // meu sistema é de imobiliária então locatário é pagador
+            $imovel = $object->get_locacao()->imovel; 
+            
             $locacao = new Locacao(array("locacoes_codigo" => $this->locacoes_codigo));
             $aditamento = $locacao->aditamento;
-            //$locatarios = $object->locacao->locatarios;
-            //$locatario = $locatarios[0];
-            //$locatario->get_enderecos_cobranca;
+            
             $sacado_tipo = $locatario->locatarios_pfpj=='F'?'1':'2';
             $object->boletos_arquivos_codigo = $boletos_arquivo->boletos_arquivos_codigo;
             $object->update(); 
