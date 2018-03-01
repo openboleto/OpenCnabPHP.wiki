@@ -29,7 +29,6 @@
         ));
         $lote  = $arquivo->addLote(array('tipo_servico'=> $carteira->carteiras_registro));
         $especie = new CnabPHP\Especie($cc_conta->bancos_codigo);
-
         // instancia um repositório 
         $repository = new TRepository('Boleto');
         $criteria = new TCriteria();
